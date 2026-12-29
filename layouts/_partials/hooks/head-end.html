@@ -11,5 +11,18 @@
 {{ if hugo.IsProduction }}
   {{ with site.Params.goatcounter }}
     <script data-goatcounter="https://{{ . }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+    {{/* The 404 page's canonical URL is /404.html, so its pageview is always counted as
+         /404.html, which keeps the 404 total. Also send the URL that was actually requested
+         as a GoatCounter event ("404: /path"), so broken links are listed under events
+         instead of cluttering the pages list. `page` is used because the hook's own
+         context isn't the page. */}}
+    {{ if eq page.Kind "404" }}
+      <script>
+        window.addEventListener('load', function () {
+          if (window.goatcounter && window.goatcounter.count)
+            window.goatcounter.count({ path: '404: ' + location.pathname + location.search, event: true })
+        })
+      </script>
+    {{ end }}
   {{ end }}
 {{ end }}
